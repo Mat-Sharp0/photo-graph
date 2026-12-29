@@ -11,6 +11,7 @@ dependencies = [
     "nodegraphqt>=0.6.44",
     "pillow>=13.0.0",
     "pyside6>=6.12.1",
+    "setuptools>=84.2.1", #Nodegraphqt dependencie
 ]
 
 [project.scripts]
