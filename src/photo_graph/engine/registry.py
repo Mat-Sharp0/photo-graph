@@ -73,9 +73,13 @@ class NodeRegistry:
         """Get a loaded node by name"""
         return self._node_classes.get(name)
 
-    def list_nodes(self) -> list[str]:
+    def list_nodes_name(self) -> list[str]:
         """List all loaded node names"""
         return list(self._node_classes.keys())
+
+    def list_nodes_classes(self) -> list[type[Node]]:
+        """List all loaded node names"""
+        return list(self._node_classes.values())
 
     def unload_node(self, name: str) -> bool:
         """Unload a node and call its cleanup method"""

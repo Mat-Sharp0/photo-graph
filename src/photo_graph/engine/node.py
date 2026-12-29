@@ -21,7 +21,7 @@ class Node(ABC):
             class ExampleNode(Node):
     
                 # unique node identifier domain.
-                __domain__ = 'com.github.Mat-Sharp0'
+                DOMAIN = 'com.github.Mat-Sharp0'
 
                 ...
     
@@ -53,14 +53,10 @@ class Node(ABC):
         self._input_ports: dict[str, InputPortInstance] = {}
         self._output_ports: dict[str, OutputPortInstance] = {}
         for name, port in self.INPUT_PORTS.items():
-            self._input_ports[name] = InputPortInstance(
-                name, port.description, port.VALUE_TYPE, port.default_value
-            )
+            self._input_ports[name] = InputPortInstance(port)
 
         for name, port in self.OUTPUT_PORTS.items():
-            self._output_ports[name] = OutputPortInstance(
-                name, port.description, port.VALUE_TYPE
-            )
+            self._output_ports[name] = OutputPortInstance(port)
 
     def get_input_port_value(self, name: str) -> Any:
         if self._input_ports.get(name):
