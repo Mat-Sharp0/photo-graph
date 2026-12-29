@@ -1,6 +1,9 @@
-from abc import ABC, abstractmethod  # noqa: F401
+from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, ClassVar
+
+from PySide6.QtWidgets import QWidget
 
 
 @dataclass
@@ -10,7 +13,7 @@ class PortDefinition(ABC):
     VALUE_TYPE: ClassVar[type]
     """Port's type"""
 
-    COLOR: ClassVar[tuple[float, float, float]] = (128, 128, 128)
+    COLOR: ClassVar[str] = "#808080"
     """Port's color"""
 
     name: str
@@ -34,9 +37,21 @@ class InputPortDefinition(PortDefinition):
             if not hasattr(cls, i):
                 raise TypeError(f"{cls.__name__} must define {i} class variable")
 
-    # @abstractmethod
-    # def create_widget(self) -> QWidget:
-    #     pass
+    @abstractmethod
+    def create_widget(self, parent: QWidget | None) -> QWidget:
+        pass
+
+    @abstractmethod
+    def get_widget_value(self, widget) -> Any:
+        pass
+
+    @abstractmethod
+    def connect_widget_signal(self, widget, callback: Callable[[Any], None]) -> None:
+        """Connect the widget's value-change signal to a callback."""
+
+    @abstractmethod
+    def set_widget_value(self, widget, value: Any) -> None:
+        pass
 
 
 @dataclass
