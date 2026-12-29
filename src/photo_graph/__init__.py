@@ -8,7 +8,7 @@ def engine_test():
 
     register.register_all_nodes()
 
-    for i in register.list_nodes():
+    for i in register.list_nodes_name():
         print(i)
 
     # res = register.execute_node("Multiply", {"A": 5, "B": 3})
