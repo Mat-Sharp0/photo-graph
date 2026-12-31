@@ -38,7 +38,7 @@ class InputPortDefinition(PortDefinition):
                 raise TypeError(f"{cls.__name__} must define {i} class variable")
 
     @abstractmethod
-    def create_widget(self, parent: QWidget | None) -> QWidget:
+    def create_widget(self, parent: QWidget | None = None) -> QWidget:
         pass
 
     @abstractmethod

@@ -2,7 +2,8 @@ import importlib.util
 from pathlib import Path
 from typing import Any
 
-from photo_graph.engine.node import Node
+from photo_graph.engine.definitions import Node
+from photo_graph.engine.runtime import GraphInstance, NodeInstance
 
 
 class NodeRegistry:
@@ -69,9 +70,12 @@ class NodeRegistry:
                 loaded.append(node_name)
         return loaded
 
-    def get_node(self, name: str) -> type[Node] | None:
+    def get_node(self, name: str) -> type[Node]:
         """Get a loaded node by name"""
-        return self._node_classes.get(name)
+        if self._node_classes.get(name):
+            return self._node_classes[name]
+        else:
+            raise ValueError(f"Node {name} doesn't exist")
 
     def list_nodes_name(self) -> list[str]:
         """List all loaded node names"""
@@ -90,13 +94,13 @@ class NodeRegistry:
         return True
 
     # This method is temporarily used for testing purposes. It exposes things that shouldn't be accessible as-is.
-    def execute_node(self, name: str, context: dict[str, Any]) -> Any:
+    def execute_node(self, name: str, inputs: dict[str, Any]) -> Any:
         """Execute a specific node"""
         node = self.get_node(name)
         if node is None:
             raise ValueError(f"Node not found: {name}")
-        node_instance = node()
-        node_instance._set_input_ports_value(context)
+        graph = GraphInstance()
+        node_instance = NodeInstance(node, graph)
+        node_instance._set_input_ports_value(inputs)
         node_instance.execute()
-
-        return node_instance._get_output_ports()
+        return node_instance.get_output_ports_value()

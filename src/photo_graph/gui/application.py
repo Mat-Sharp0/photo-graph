@@ -6,7 +6,7 @@ from PIL import Image
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QApplication
 
-from photo_graph.engine import Node
+from photo_graph.engine import GraphInstance, Node
 from photo_graph.gui.main_window import MainWindow
 from photo_graph.gui.utils import pil_to_pixmap
 
@@ -62,12 +62,12 @@ class Application:
         self._main_window.show()
         return self._qt_app.exec()
 
-    def register_node(self, node_class: type[Node]) -> None:
-        self._main_window.editor.register_node(node_class)
+    def register_node(self, node_class: type[Node], parent: GraphInstance) -> None:
+        self._main_window.editor.register_node(node_class, parent)
 
-    def register_nodes(self, node_classes: list[type[Node]]) -> None:
+    def register_nodes(self, node_classes: list[type[Node]], parent: GraphInstance) -> None:
         for node_class in node_classes:
-            self.register_node(node_class)
+            self.register_node(node_class, parent)
 
     def set_output_image(self, image: Image.Image | QPixmap | Path | str) -> None:
         if isinstance(image, Image.Image):
