@@ -1,4 +1,4 @@
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from photo_graph.engine import Node
 from photo_graph.examples.ports.input.int_input_port import IntInputPort
@@ -18,11 +18,11 @@ class Multiply(Node):
         "Out": IntOutputPort(name="Out", description="Lorem ipsum dolor sit amet")
     }
 
-    def execute(self):
-        a = self.get_input_port_value("A")
-        b = self.get_input_port_value("B")
+    def execute(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        a = inputs["A"]
+        b = inputs["B"]
         c = a * b
-        self.set_output_port_value("Out", c)
+        return {"Out": c}
 
 
 NODE_CLASS = Multiply

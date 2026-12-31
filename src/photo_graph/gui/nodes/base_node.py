@@ -3,24 +3,23 @@ from typing import Any, ClassVar
 from NodeGraphQt import BaseNode, NodeBaseWidget
 from PIL import ImageColor
 
-from photo_graph.engine import Node
-from photo_graph.engine.port_instance import InputPortInstance
+from photo_graph.engine import GraphInstance, Node, NodeInstance
 
 
 class EngineNodeAdapter(BaseNode):
     """Adapts an engine Node to NodeGraphQt."""
 
     ENGINE_NODE_CLASS: ClassVar[type[Node]]
+    PARENT: ClassVar[GraphInstance]
 
     def __init__(self):
         super().__init__()
 
-        self.engine_node = self.ENGINE_NODE_CLASS()
+        self.node_instance = NodeInstance(self.ENGINE_NODE_CLASS, self.PARENT)
 
         for name, definition in self.ENGINE_NODE_CLASS.INPUT_PORTS.items():
             self.add_input(name, color=ImageColor.getrgb(definition.COLOR))
-            port = self.engine_node.get_input_port(name)
-            widget = EngineInputWidgetAdapter(port, self.view)
+            widget = EngineInputWidgetAdapter(self.node_instance, name, self.view)
 
             self.add_custom_widget(widget)
 
@@ -31,20 +30,22 @@ class EngineNodeAdapter(BaseNode):
 class EngineInputWidgetAdapter(NodeBaseWidget):
     """Wraps an engine input widget for NodeGraphQt."""
 
-    def __init__(self, port: InputPortInstance, parent=None):
-        super().__init__(parent, name=f"input_{port.name}", label=port.name)
+    def __init__(self, node_instance: NodeInstance, port: str, parent=None):
+        definition = node_instance.node_class.INPUT_PORTS[port]
+        super().__init__(parent, name=f"input_{definition.name}", label=definition.name)
 
-        self._port = port
-        self.set_custom_widget(port.create_widget())
+        self._node_instance = node_instance
+        self._port_name = port
+        self.set_custom_widget(definition.create_widget())
 
     def get_value(self) -> Any:
-        return self._port.value
-
+        return self._node_instance.get_input_port_value(self._port_name)
+    
     def set_value(self, value: Any) -> None:  # type: ignore
-        self._port.value = value
+        self._node_instance._set_input_port_value(self._port_name, value)
 
 
-def create_graph_node(engine_node_class: type[Node]) -> type[EngineNodeAdapter]:
+def create_graph_node(engine_node_class: type[Node], parent: GraphInstance) -> type[EngineNodeAdapter]:
     """Create a NodeGraphQt-compatible class from an engine node."""
 
     return type(
@@ -55,5 +56,6 @@ def create_graph_node(engine_node_class: type[Node]) -> type[EngineNodeAdapter]:
             "__identifier__": engine_node_class.CATEGORY,
             "NODE_NAME": engine_node_class.NAME,
             "ENGINE_NODE_CLASS": engine_node_class,
+            "PARENT": parent
         },
     )

@@ -12,7 +12,7 @@ class IntInputPort(InputPortDefinition):
     VALUE_TYPE: ClassVar = int
     COLOR: ClassVar = "#FFFFFF"
 
-    def create_widget(self, parent: QWidget | None) -> QWidget:
+    def create_widget(self, parent: QWidget | None = None) -> QWidget:
         spinbox = QSpinBox(parent)
         spinbox.setValue(self.default_value)
         return spinbox

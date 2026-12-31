@@ -3,7 +3,7 @@ from typing import Any
 from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import QWidget
 
-from photo_graph.engine.port_definition import (
+from photo_graph.engine.definitions import (
     InputPortDefinition,
     OutputPortDefinition,
     PortDefinition,
