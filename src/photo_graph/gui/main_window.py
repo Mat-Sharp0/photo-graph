@@ -64,10 +64,15 @@ class MainWindow(QMainWindow):
             Qt.ShortcutContext.WidgetWithChildrenShortcut
         )
 
+        self.run_action = QAction("Run", self)
+        self.run_action.setShortcut(Qt.Key.Key_F5)
+
         self.exit_action.triggered.connect(self.close)  # type: ignore
         self.new_node_action.triggered.connect(self.editor.graph.toggle_node_search)  # type: ignore
 
         self.editor.addAction(self.new_node_action)
+
+
 
     def _create_menu_bar(self) -> None:
         menu_bar = self.menuBar()
@@ -81,7 +86,8 @@ class MainWindow(QMainWindow):
 
         edit_menu = menu_bar.addMenu("Edit")  # noqa: F841
         view_menu = menu_bar.addMenu("View")  # noqa: F841
-        run_menu = menu_bar.addMenu("Run")  # noqa: F841
+        run_menu = menu_bar.addMenu("Run")
+        run_menu.addAction(self.run_action)
         terminal_menu = menu_bar.addMenu("Terminal")  # noqa: F841
         help_menu = menu_bar.addMenu("Help")  # noqa: F841
 

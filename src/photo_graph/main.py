@@ -14,6 +14,7 @@ def main() -> None:
 
     register.register_all_nodes()
     app.register_nodes(register.list_nodes_classes(), graph)
+    app._main_window.run_action.triggered.connect(lambda: (executor.build_dependancie_graph(), executor.execute())) # type: ignore
 
     app.set_output_image("<Image>") #Set your owne image
     app.log("Test no info")
