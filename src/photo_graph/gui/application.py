@@ -1,4 +1,5 @@
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
@@ -66,6 +67,9 @@ class Application:
     def run(self) -> int:
         self._main_window.show()
         return self._qt_app.exec()
+
+    def connect_run(self, callback: Callable[[], None]) -> None:
+        self._main_window.run_action.triggered.connect(callback) # type: ignore
 
     def register_node(self, node_class: type[Node], parent: GraphInstance) -> None:
         self._main_window.editor.register_node(node_class, parent)

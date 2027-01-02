@@ -16,6 +16,11 @@ class GraphController:
         self._connection_mapping: dict[tuple[Port, Port], UUID] = {}
         self._connect_signals()
 
+    def execute(self) -> None:
+        self._executor.build_dependancie_graph()
+        self._executor.execute()
+        
+
     def _connect_signals(self) -> None:
         self._editor.node_created.connect(self._on_node_created)  # type: ignore
         self._editor.nodes_deleted.connect(self._on_nodes_deleted)  # type: ignore
