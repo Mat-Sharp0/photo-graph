@@ -15,28 +15,42 @@ class EngineNodeAdapter(BaseNode):
     def __init__(self):
         super().__init__()
 
-        self.node_instance = NodeInstance(self.ENGINE_NODE_CLASS, self.PARENT)
+        self._node_instance = NodeInstance(self.ENGINE_NODE_CLASS, self.PARENT)
+        self._input_widgets: dict[str, EngineInputWidgetAdapter] = {}
+
 
         for name, definition in self.ENGINE_NODE_CLASS.INPUT_PORTS.items():
             self.add_input(name, color=ImageColor.getrgb(definition.COLOR))
-            widget = EngineInputWidgetAdapter(self.node_instance, name, self.view)
 
+            widget = EngineInputWidgetAdapter(self._node_instance, name, self.view)
+            self._input_widgets[name] = widget
             self.add_custom_widget(widget)
 
         for name, definition in self.ENGINE_NODE_CLASS.OUTPUT_PORTS.items():
             self.add_output(name, color=ImageColor.getrgb(definition.COLOR))
 
+    @property
+    def node_instance(self) -> NodeInstance:
+        return self._node_instance
+
+    def set_input_enabled(self, port: str, enabled: bool) -> None:
+        self._input_widgets[port].set_enabled(enabled)
 
 class EngineInputWidgetAdapter(NodeBaseWidget):
     """Wraps an engine input widget for NodeGraphQt."""
 
     def __init__(self, node_instance: NodeInstance, port: str, parent=None):
-        definition = node_instance.node_class.INPUT_PORTS[port]
+        definition = node_instance.input_ports[port]
         super().__init__(parent, name=f"input_{definition.name}", label=definition.name)
 
         self._node_instance = node_instance
         self._port_name = port
-        self.set_custom_widget(definition.create_widget())
+
+        self._input_widget = definition.create_widget()
+        self.set_custom_widget(self._input_widget)
+
+    def set_enabled(self, enabled: bool) -> None:
+        self._input_widget.setEnabled(enabled)
 
     def get_value(self) -> Any:
         return self._node_instance.get_input_port_value(self._port_name)
