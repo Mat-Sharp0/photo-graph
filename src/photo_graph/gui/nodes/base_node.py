@@ -26,12 +26,16 @@ class EngineNodeAdapter(BaseNode):
         for name, definition in self.ENGINE_NODE_CLASS.OUTPUT_PORTS.items():
             self.add_output(name, color=ImageColor.getrgb(definition.COLOR))
 
+    @property
+    def node_instance(self) -> NodeInstance:
+        return self._node_instance
+
 
 class EngineInputWidgetAdapter(NodeBaseWidget):
     """Wraps an engine input widget for NodeGraphQt."""
 
     def __init__(self, node_instance: NodeInstance, port: str, parent=None):
-        definition = node_instance.node_class.INPUT_PORTS[port]
+        definition = node_instance.input_ports[port]
         super().__init__(parent, name=f"input_{definition.name}", label=definition.name)
 
         self._node_instance = node_instance

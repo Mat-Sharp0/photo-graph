@@ -1,16 +1,17 @@
 import sys
 from pathlib import Path
 
-from photo_graph.engine import NodeRegistry
-from photo_graph.engine import GraphInstance
-from photo_graph.gui import Application
+from photo_graph.engine import GraphExecutor, GraphInstance, NodeRegistry
+from photo_graph.gui import Application, GraphController
 
 
 def main() -> None:
     app = Application()
-
-    register = NodeRegistry([Path(__file__).parent / "examples" / "nodes"])
     graph = GraphInstance()
+    register = NodeRegistry([Path(__file__).parent / "examples" / "nodes"])
+    executor = GraphExecutor(graph)
+    controller = GraphController(app.editor.graph, graph, executor)  # noqa: F841
+
     register.register_all_nodes()
     app.register_nodes(register.list_nodes_classes(), graph)
 
